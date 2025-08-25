@@ -1,8 +1,11 @@
+export type Horizon = "LONG" | "SHORT";
+
 export interface Instrument {
   exchange: string;
   instrument_key: string;
   symbol: string;
   name: string;
+  horizon?: Horizon;
 }
 
 export interface Candle {
@@ -34,4 +37,5 @@ export interface WatchRow {
   change_5d?: number;
   change_5d_ref_date?: string;
   anchor_price?: number;
+  horizon?: Horizon | null;
 }

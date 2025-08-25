@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { table } from "@/app/lib/airtable";
 import { fetchPriceData } from "@/app/lib/pricing";
 import { getDailyCandlesV3 } from "@/app/lib/history";
-import { WatchFields } from "@/app/types";
+import { WatchFields, Horizon } from "@/app/types";
 
 export const runtime = "nodejs";
 
@@ -13,6 +13,7 @@ export async function GET() {
     .select({})
     .firstPage()) as unknown as AirtableRec<WatchFields>[];
 
+  // NOTE: We return all fields (including horizon if present in Airtable)
   const payload = records.map(({ id, fields }) => ({ id, ...fields }));
   return NextResponse.json(payload);
 }
@@ -23,7 +24,11 @@ export async function POST(req: NextRequest) {
       symbol: string;
       instrument_key: string;
       name: string;
+      horizon?: Horizon; // <-- NEW (optional to remain backward-compatible)
     };
+
+    // Fallback to SHORT if a very old client doesn't send horizon
+    const horizon: Horizon = (body.horizon ?? "SHORT") as Horizon;
 
     const { actualPrice, prevClose } = await fetchPriceData(
       body.instrument_key
@@ -49,6 +54,7 @@ export async function POST(req: NextRequest) {
           symbol: body.symbol,
           instrument_key: body.instrument_key,
           name: body.name,
+          horizon, // <-- NEW: save to Airtable (Single select: LONG/SHORT)
           last_price: actualPrice ?? undefined,
           prev_close: prevClose ?? undefined,
           change_5d: pct5d,

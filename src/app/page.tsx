@@ -4,7 +4,7 @@ import { useState } from "react";
 import SearchBar from "@/app/components/TickerSearch/SearchBar";
 import WatchlistTable from "@/app/components/WatchlistTable";
 import useWatchlist from "@/app/hooks/useWatchlist";
-import { Instrument } from "@/app/types";
+import { Instrument, Horizon } from "@/app/types";
 import Footer from "./components/Footer";
 
 export default function Home() {
@@ -12,7 +12,7 @@ export default function Home() {
   const [adding, setAdding] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  async function handleSelect(i: Instrument) {
+  async function handleSelect(i: Instrument & { horizon: Horizon }) {
     try {
       setErrorMsg(null);
       setAdding(true);
