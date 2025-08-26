@@ -1,3 +1,3 @@
 export default function Footer() {
-  return <div>© 2025 Rishabh Sharma</div>;
+  return <div>© 2025 Rishabh Sharma & Pradyun Pawar</div>;
 }
